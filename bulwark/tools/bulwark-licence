@@ -1,0 +1,33 @@
+#!/bin/bash
+# Bulwark licence tool. Run it on YOUR OWN machine, never on a customer server.
+# The private key never leaves ~/.bulwark-licence and must never go into Git.
+#
+#   tools/bulwark-licence keygen                 make your key pair (once)
+#   tools/bulwark-licence sign SERVER_IP [DAYS]  make licence.json + licence.sig for one server (default 365 days)
+#
+# Then copy keys/licence_pub.pem into the repo (public key only), and on the server:
+#   bulwark licence install licence.json licence.sig
+set -eu
+DIR="${BULWARK_LICENCE_DIR:-$HOME/.bulwark-licence}"
+case "${1:-}" in
+  keygen)
+    mkdir -p "$DIR"; chmod 700 "$DIR"
+    [[ -f "$DIR/private.pem" ]] && { echo "A key already exists in $DIR (not replaced)."; exit 1; }
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$DIR/private.pem" 2>/dev/null
+    chmod 600 "$DIR/private.pem"
+    openssl pkey -in "$DIR/private.pem" -pubout -out "$DIR/licence_pub.pem"
+    echo "Private key: $DIR/private.pem   (keep it safe, never share, never commit)"
+    echo "Public key:  $DIR/licence_pub.pem  (copy to keys/licence_pub.pem in the repo)"
+    ;;
+  sign)
+    ip="${2:-}"; days="${3:-365}"
+    [[ -n "$ip" ]] || { echo "usage: $0 sign SERVER_IP [DAYS]"; exit 2; }
+    [[ -f "$DIR/private.pem" ]] || { echo "No key yet: run $0 keygen"; exit 1; }
+    now=$(date +%s); exp=$((now + days * 86400))
+    printf '{"ip": "%s", "issued": %d, "expires": %d, "plugins": ["guard", "kicks", "seal"]}\n' "$ip" "$now" "$exp" > licence.json
+    openssl dgst -sha256 -sign "$DIR/private.pem" -out licence.sig.bin licence.json
+    base64 -w0 licence.sig.bin > licence.sig; rm -f licence.sig.bin
+    echo "Made licence.json + licence.sig for $ip (until $(date -d @$exp +%F))."
+    ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac

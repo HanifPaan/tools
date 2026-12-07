@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulwark</title>
+<!--FAV-->
+<style>
+/*CSS*/
+:root{color-scheme:light}
+a{color:inherit;text-decoration:none}
+.ni{cursor:pointer}.ni:hover:not(.on){background:rgba(255,255,255,.04)}
+a.tile{cursor:pointer;transition:border-color .15s}a.tile:hover{border-color:var(--acc)}
+a.btn{cursor:pointer}
+.page{display:none}.page.on{display:block}
+.item{cursor:pointer}.item:hover:not(.sel){background:#f7f8fa}
+.o,.cancel,.save,.f,.cmd b,.pb{cursor:pointer;user-select:none}
+.empty{padding:40px 20px;text-align:center;color:var(--t2);font-size:13px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;background:var(--dk);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;transition:.2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.lic-card{max-width:560px;margin:60px auto 0;padding:34px 30px;text-align:center}
+.lic-ic{width:54px;height:54px;margin:0 auto 16px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--acc);background:var(--accbg)}
+.lic-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}
+.wl-add{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wl-add input{flex:1;min-width:180px;font:inherit;font-size:13px;padding:8px 11px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.wl-add input:focus,.pw input:focus,.login input:focus{outline:2px solid var(--accbg);border-color:var(--acc)}
+.wl-add button{font:inherit;font-weight:600;font-size:12.5px;padding:8px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+.rm{color:var(--rose);cursor:pointer;font-weight:600;font-size:12px}
+.logbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.75;padding:14px 16px;color:var(--t2);overflow:auto;white-space:pre;max-height:70vh}
+.tw{overflow-x:auto}
+.i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:5px;border-radius:50%;border:1px solid var(--line2);color:var(--t3);font:600 9.5px/1 Georgia,serif;font-style:italic;cursor:help;vertical-align:1px}
+.i:hover,.i:focus{border-color:var(--acc);color:var(--acc);outline:none}
+.tip{position:fixed;z-index:40;max-width:240px;background:var(--dk);color:#e9ecf1;font-size:12px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.row3{grid-template-columns:78px 1fr}
+.mask{position:fixed;inset:0;background:rgba(20,24,31,.45);display:none;align-items:center;justify-content:center;z-index:20}
+.mask.on{display:flex}
+.pw{width:min(380px,92vw);background:var(--card);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:22px;border-top:3px solid var(--acc)}
+.pw h3{margin:0 0 4px;font-size:16px}.pw p{margin:0 0 14px;color:var(--t2);font-size:12.5px}
+.pw input,.login input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.pw .err,.login .err{color:var(--rose);font-size:12px;min-height:18px;margin-top:6px}
+.pw .acts{margin-top:8px}
+.sealbtn{margin-left:auto;border:1px solid var(--line2);background:var(--card);cursor:pointer}
+.sealbtn:hover{border-color:var(--acc);color:var(--acc)}
+.back{font-size:12.5px;color:var(--t2);display:inline-block;margin-bottom:8px}.back:hover{color:var(--acc)}
+.warn{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid #e9c9c9;background:#fbf1f1;color:#7d3d42;font-size:13px;margin-bottom:16px;line-height:1.5}
+.warn b{color:#6a2c31}.warn .wi{font-size:18px;line-height:1}
+.sc{padding:18px 20px;margin-bottom:14px}
+.sc h3{margin:0 0 4px;font-size:14.5px}.sc .sub{color:var(--t2);font-size:12.5px;margin:0 0 12px}
+.ch2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px}
+.cho{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer}
+.cho b{display:block;font-size:13.5px;margin-bottom:2px}.cho span{color:var(--t2);font-size:12px}
+.cho.on{border-color:var(--acc);background:var(--accbg)}
+.sel2{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff;margin-top:10px;min-width:260px;max-width:100%}
+.stp{display:flex;gap:8px;margin:4px 0 16px;flex-wrap:wrap}
+.stp span{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);color:var(--t3);background:var(--card)}
+.stp span.on{border-color:var(--acc);color:var(--acc);background:var(--accbg);font-weight:600}
+.stp span.done{color:var(--sage);border-color:#bcd7c6}
+.bigb{display:inline-block;padding:10px 18px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;border:0;background:var(--acc);color:#fff;font-family:inherit}
+.bigb.ghost{background:#fff;color:var(--t2);border:1px solid var(--line2);font-weight:600}
+.bigb[disabled]{opacity:.45;cursor:not-allowed}
+.live{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2);margin-bottom:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rose);animation:bl 1.2s infinite;flex:none}@keyframes bl{50%{opacity:.25}}
+.pl{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:900px;max-height:460px;overflow:auto}
+.pl li{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.pl li:first-child{border-top:0}.pl li em{margin-left:auto;font-style:normal;font-family:inherit;color:var(--t3);font-size:11.5px;white-space:nowrap}
+.sealed{display:flex;align-items:center;gap:14px}
+.sealed .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--sagebg);color:var(--sage);font-size:20px}
+.tg{white-space:nowrap}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--dk)}
+.login{width:min(360px,92vw);background:var(--card);border-radius:16px;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:3px solid var(--acc)}
+.login .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;margin-bottom:18px;color:var(--dk)}
+.login label{display:block;font-size:12px;color:var(--t2);margin:12px 0 5px}
+.login button{width:100%;margin-top:14px}
+.av{cursor:pointer}
+.wrn{display:flex;gap:10px;padding:11px 14px;border-radius:10px;border:1px solid #ead9c2;background:#fbf4ea;color:#7a5a32;margin-bottom:12px;font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="loginview" class="login-wrap" style="display:none"><form class="login" id="lf">
+ <div class="brand"><!--LOGO-->BULWARK</div>
+ <label for="lu">Username</label><input id="lu" autocomplete="username" value="admin">
+ <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">
+ <div class="err" id="le"></div>
+ <button class="bigb">Sign in</button>
+</form></div>
+<div id="app" style="display:none">
+<!--SHELL-->
+<div class="main">
+<div id="warns"></div>
+
+<section class="page" id="p-dashboard">
+ <div class="h1"><h1>Dashboard</h1><span>Last 24 hours</span><div class="srv" id="srv"></div></div>
+ <div class="note" id="freenote" style="display:none"><span><b>Free plan: Vigil only.</b> You can watch and train. Your training is saved and will work on this server as soon as it gets a licence for Guard or Kicks.</span></div>
+ <div class="kpis">
+  <div class="card kpi"><div class="l">Requests<span class="i" tabindex="0" data-tip="All visits to the websites on this server.">i</span></div><div class="v" id="k-req">0</div><div class="s">all websites</div></div>
+  <div class="card kpi"><div class="l">Bad<span class="i" tabindex="0" data-tip="Clear attacks. Labelled only, nothing is blocked.">i</span></div><div class="v" style="color:var(--rose)" id="k-bad">0</div><div class="s">labelled only, not blocked</div></div>
+  <div class="card kpi"><div class="l">To check<span class="i" tabindex="0" data-tip="Not sure yet. Your training decides.">i</span></div><div class="v" style="color:var(--ochre)" id="k-chk">0</div><div class="s">waiting for your training</div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><div class="ch"><b>Tools</b><span>Bulwark plugins</span></div><div class="tiles" id="tiles"></div></div>
+  <div class="card"><div class="ch"><b>To check</b><span>Vigil</span></div><div class="queue" id="queue"></div></div>
+ </div>
+ <div class="card"><div class="ch"><b>Latest bad activity</b><span>labelled only · nothing blocked</span></div><div class="tw"><table id="latest"></table></div></div>
+</section>
+
+<section class="page" id="p-history">
+ <div class="h1"><h1>History</h1><span>Everything labelled and decided (Normal traffic is counted only)</span></div>
+ <div class="card"><div class="filters" id="hfil"></div><div class="tw"><table id="htab"></table></div></div>
+</section>
+
+<section class="page" id="p-vigil">
+ <div class="h1"><h1>To check</h1><span>Not sure about these. Your answer teaches the system.</span><a class="pb sealbtn" href="#seal">Seal mode</a></div>
+ <div class="split"><div class="card" id="qlist"></div><div class="card dp" id="qdet"></div></div>
+</section>
+
+<section class="page" id="p-seal"></section>
+<section class="page" id="p-guard"></section>
+<section class="page" id="p-kicks"></section>
+<section class="page" id="p-blocked"></section>
+
+<section class="page" id="p-whitelist">
+ <div class="h1"><h1>Whitelist</h1><span>IPs and ranges never labelled</span></div>
+ <div class="card"><form class="wl-add" id="wlf"><input id="wli" placeholder="IP or range, e.g. 203.0.113.0/24"><input id="wln" placeholder="Note (optional)"><button>Add</button></form>
+ <div class="tw"><table id="wlt"></table></div></div>
+</section>
+
+<section class="page" id="p-plugins"></section>
+<section class="page" id="p-settings"><div class="h1"><h1>Settings</h1></div><div class="card"><div class="empty">Not designed yet.</div></div></section>
+<section class="page" id="p-logs">
+ <div class="h1"><h1>Logs</h1><span id="logpath"></span></div>
+ <div class="card"><div class="logbox" id="logbox"></div></div>
+</section>
+</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+<div class="mask" id="pwm"><form class="pw" id="pwf"><h3>Enter your password</h3><p>Needed to make changes. Stays unlocked for 15 minutes.</p><input type="password" id="pwi" placeholder="Password" autocomplete="current-password"><div class="err" id="pwe"></div><div class="acts"><div class="cancel" id="pwc">Cancel</div><button class="save" style="border:0;font:inherit;font-weight:700;cursor:pointer">Confirm</button></div></form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('en-US');
+const tm=t=>{const d=new Date(t*1000),p=x=>String(x).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+const dt=t=>{const d=new Date(t*1000),p=x=>String(x).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+const I=s=>`<span class="i" tabindex="0" data-tip="${esc(s)}">i</span>`;
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+let S={},page='dashboard';
+
+/* ---------- API with login + 15 min password unlock */
+let pend=null;
+async function api(path,body){
+ const o=body?{method:'POST',headers:{'Content-Type':'application/json','X-Bulwark':'1'},body:JSON.stringify(body)}:{};
+ let r;try{r=await fetch(path,o)}catch(e){toast('Cannot reach the server');throw e}
+ let d={};try{d=await r.json()}catch(e){}
+ if(d.login){showLogin();throw new Error('login')}
+ return d;
+}
+function change(path,body,done){        // every change: password at most every 15 minutes
+ api(path,body).then(d=>{
+  if(d.need==='password'){pend=()=>change(path,body,done);openPw();return}
+  if(d.msg)toast(d.msg);
+  if(done)done(d);
+ }).catch(()=>{});
+}
+const openPw=()=>{$('#pwi').value='';$('#pwe').textContent='';$('#pwm').classList.add('on');setTimeout(()=>$('#pwi').focus(),30)};
+const closePw=()=>{$('#pwm').classList.remove('on');pend=null};
+$('#pwc').onclick=closePw;
+$('#pwm').addEventListener('click',e=>{if(e.target.id==='pwm')closePw()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closePw()});
+$('#pwf').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pwi').value;if(!pw){$('#pwe').textContent='Enter your password.';return}
+ api('/api/unlock',{pw}).then(d=>{if(!d.ok){$('#pwe').textContent=d.msg||'Wrong password.';return}
+  const f=pend;$('#pwm').classList.remove('on');pend=null;if(f)f()}).catch(()=>{})});
+
+/* ---------- login */
+function showLogin(){$('#app').style.display='none';$('#loginview').style.display='flex';setTimeout(()=>$('#lp').focus(),30)}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();$('#le').textContent='';
+ api('/api/login',{user:$('#lu').value,pw:$('#lp').value}).then(d=>{
+  if(!d.ok){$('#le').textContent=d.msg||'Wrong username or password.';return}
+  $('#lp').value='';$('#loginview').style.display='none';$('#app').style.display='block';refresh().then(go)}).catch(()=>{})});
+$('#av').onclick=()=>api('/api/logout',{}).then(()=>showLogin()).catch(()=>{});
+
+/* ---------- tooltips */
+const tip=$('#tip');
+const showTip=e=>{const el=e.target.closest&&e.target.closest('.i');if(!el)return;tip.textContent=el.dataset.tip;tip.classList.add('on');
+ const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,innerWidth-w-8));
+ let y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
+const hideTip=e=>{if(e.target.closest&&e.target.closest('.i'))tip.classList.remove('on')};
+document.addEventListener('mouseover',showTip);document.addEventListener('mouseout',hideTip);
+document.addEventListener('focusin',showTip);document.addEventListener('focusout',hideTip);
+addEventListener('scroll',()=>tip.classList.remove('on'),true);
+
+/* ---------- shared state */
+async function refresh(){
+ S=await api('/api/state');
+ $('#host').textContent=S.host;$('#av').textContent=(S.user||'?').slice(0,2).toUpperCase();
+ const lp=$('#licpill');lp.style.display=S.licensed?'none':'';lp.textContent='Free · no licence';
+ const vp=$('#vigpill');vp.lastChild.textContent=S.vigil==='on'?(S.vigil_running?'Watching only':'Vigil not running'):'Vigil off';
+ $('#wlc').textContent=S.whitelist_n;$('#vigst').textContent=S.vigil==='on'?'on':'off';
+ $('#warns').innerHTML=(S.warnings||[]).map(w=>`<div class="wrn"><span>⚠</span><span>${esc(w)}</span></div>`).join('');
+ return S;
+}
+
+/* ---------- dashboard */
+const ICON={guard:'<path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6Z"/>',kicks:'<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
+ vigil:'<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>',white:'<path d="M5 12l4 4 10-10"/>',
+ blocked:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',hist:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',
+ lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'};
+const col=d=>d<34?'var(--sage)':(d<67?'var(--ochre)':'var(--rose)');
+const ring=(d,s)=>`<div class="ring" style="width:${s}px;height:${s}px;border:2px solid ${col(d)};color:${col(d)}">${d}%</div>`;
+function drawDash(){
+ $('#srv').textContent=S.server||'';$('#srv').style.display=S.server?'':'none';
+ $('#freenote').style.display=S.licensed?'none':'';
+ $('#k-req').textContent=nf(S.kpi.requests);$('#k-bad').textContent=nf(S.kpi.bad);$('#k-chk').textContent=nf(S.open_checks);
+ const lk=S.licensed?'<span class="tg">Not installed</span>':'<span class="lock">Needs licence</span>';
+ const t=(href,icon,c,bg,name,tag,desc)=>`<a class="tile" href="#${href}"><div class="ti" style="color:${c};background:${bg}"><svg viewBox="0 0 24 24">${icon}</svg></div><div><h4>${name} ${tag}</h4><p>${desc}</p></div></a>`;
+ $('#tiles').innerHTML=t('guard',ICON.guard,'var(--acc)','var(--accbg)','Guard',lk,'Shells, upload holes, secret files')+
+  t('kicks',ICON.kicks,'var(--ochre)','var(--ochrebg)','Kicks',lk,'Floods, bad bots, scrapers')+
+  t('vigil',ICON.vigil,'var(--sage)','var(--sagebg)','Vigil',`<span class="tg ${S.vigil==='on'?'on':''}">${S.vigil}</span>`,'Watches and learns from your training')+
+  t('whitelist',ICON.white,'var(--sage)','var(--sagebg)','Whitelist','','IPs and ranges never labelled')+
+  t('blocked',ICON.blocked,'var(--rose)','var(--rosebg)','Block / Release',S.licensed?'':'<span class="lock">Needs licence</span>','Block or release an IP by hand')+
+  t('history',ICON.hist,'#5d6470','#eceef1','History','','Everything seen and decided');
+ $('#queue').innerHTML=S.top.length?S.top.map(q=>`<div class="q">${ring(q.danger,38)}<div class="tx"><div class="a">${esc(q.category)} · ${esc(q.site)}</div><div class="b">${esc(q.pattern)}</div></div><a class="btn" href="#vigil" data-pick="${q.id}">Train</a></div>`).join('')
+  :'<div class="empty">Nothing to check right now.</div>';
+ $('#latest').innerHTML='<tr><th>Time</th><th>IP</th><th>Website</th><th>Request</th><th>Type</th><th>Label</th></tr>'+
+  (S.latest_bad.length?S.latest_bad.map(r=>`<tr><td>${tm(r.t)}</td><td class="m">${esc(r.ip)}</td><td>${esc(r.site)}</td><td class="m">${esc(r.page.slice(0,90))}</td><td>${esc(r.category)}</td><td><span class="lab" style="color:var(--rose)"><i style="background:var(--rose)"></i>Bad</span></td></tr>`).join('')
+  :'<tr><td colspan="6"><div class="empty">No bad activity in the last 24 hours.</div></td></tr>');
+}
+$('#queue').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick=+b.dataset.pick});
+
+/* ---------- history */
+const FIL=[['all','All'],['bad','Bad'],['check','To check'],['wb','Would block'],['good','Good'],['you','By you']];let hf='all';
+async function drawHist(){
+ $('#hfil').innerHTML=FIL.map(([k,n])=>`<div class="f${k===hf?' on':''}" data-f="${k}">${n}</div>`).join('');
+ const d=await api('/api/history?f='+hf);
+ const cls={Bad:'l-bad','To check':'l-chk',Good:'l-ok','Would block':'l-chk'};
+ $('#htab').innerHTML='<tr><th>Time</th><th>Visitor</th><th>Website</th><th>Page</th><th>Result</th><th>Label</th><th>Type</th><th>Times</th><th>Decided by</th></tr>'+
+  (d.items.length?d.items.map(r=>`<tr><td>${dt(r.t)}</td><td class="m">${esc(r.ip||'anyone')}</td><td>${esc(r.site)}</td><td class="m">${esc(r.page.slice(0,80))}</td><td>${r.status||''}</td><td><span class="lbl ${cls[r.label]||''}">${esc(r.label)}</span></td><td>${esc(r.category)}</td><td>${nf(r.count)}</td><td>${esc(r.by)}</td></tr>`).join('')
+  :'<tr><td colspan="9"><div class="empty">Nothing here yet.</div></td></tr>');
+}
+$('#hfil').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){hf=f.dataset.f;drawHist()}});
+
+/* ---------- to check + train */
+let Q=[],pick=null,sel=0,tr={};
+const reset=()=>{tr={mark:null,where:'site',for:'behaviour'}};reset();
+async function loadQ(){const d=await api('/api/checks');Q=d.items;if(pick!=null){const i=Q.findIndex(q=>q.id===pick);sel=i<0?0:i;pick=null;reset()}drawQ()}
+function drawQ(){
+ const L=$('#qlist');
+ if(!Q.length){L.innerHTML='<div class="empty">Nothing to check. All trained.</div>';$('#qdet').innerHTML='<div class="empty">New items show here when Vigil is not sure.</div>';return}
+ if(sel>=Q.length)sel=Q.length-1;
+ L.innerHTML=Q.map((q,i)=>`<div class="item${i===sel?' sel':''}" data-i="${i}">${ring(q.danger,40)}<div style="min-width:0"><div class="tag">${esc(q.category)}</div><div class="req">${esc(q.pattern)}</div><div class="site">${esc(q.site)}</div></div><div class="meta">${nf(q.hits)} time${q.hits==1?'':'s'}<br>${nf(q.visitors)} visitor${q.visitors==1?'':'s'}</div></div>`).join('');
+ const q=Q[sel];
+ const o=(k,v,t,cls='')=>`<div class="o${tr[k]===v?' on'+cls:''}" data-k="${k}" data-v="${v}">${t}</div>`;
+ const what=tr.mark?`Mark <b style="color:${tr.mark==='bad'?'var(--rose)':'var(--sage)'}">${tr.mark}</b> · ${tr.for==='ip'?'IP <b>'+esc(q.ip)+'</b>':'anyone doing <b>'+esc(q.pattern)+'</b>'} on <b>${tr.where==='server'?'this server':esc(q.site)}</b>`:'Pick Bad or Good';
+ $('#qdet').innerHTML=`<div class="tag">${esc(q.category)} · ${esc(q.site)}</div><div class="req">${esc(q.pattern)}</div>
+ <div class="danger">${ring(q.danger,50)}<div><b>Danger: ${q.level}</b>${I('How likely this is an attack, from 0 to 100%.')}<div style="color:var(--t2);font-size:12.5px;margin-top:2px">${esc(q.why)}</div></div></div>
+ <div class="sec2"><div class="t">What we saw${I('What Vigil noticed about the visitors doing this.')}</div><ul class="ev">${q.evidence.map(s=>`<li><i>●</i>${esc(s)}</li>`).join('')}</ul></div>
+ <div class="sec2"><div class="t">Where${I('The website, folder and page where it happened.')}</div><div class="code">website <b>${esc(q.where.website)}</b><br>folder&nbsp; <b>${esc(q.where.folder||'-')}</b><br>page&nbsp;&nbsp;&nbsp; <b>${esc(q.where.page)}</b></div></div>
+ ${q.grep?`<div class="sec2"><div class="t">Check it yourself${I('Run this on the server to see the log lines yourself.')}</div><div class="cmd"><span>${esc(q.grep)}</span><b id="cp">⧉ Copy</b></div></div>`:''}
+ <div class="train"><div class="th">Train${I('Tell Vigil what this is.')}<span>Remembered for next time</span></div>
+ <div class="row3"><span class="lb">Mark as${I('Bad = an attack. Good = normal use.')}</span><div class="opt">${o('mark','bad','✕ Bad',' bad')}${o('mark','good','✓ Good',' good')}</div></div>
+ <div class="row3"><span class="lb">Where${I('This server = every website here. This site = only this website.')}</span><div class="opt">${o('where','server','This server')}${o('where','site','This site')}</div></div>
+ <div class="row3"><span class="lb">For${I('This behaviour = anyone doing this. This IP = only this visitor.')}</span><div class="opt">${o('for','behaviour','This behaviour')}${o('for','ip','This IP')}</div></div>
+ <div class="sumline">${what}</div>
+ <div class="acts"><div class="cancel" id="cn">Cancel</div><div class="save" id="sv">Train</div></div></div>`;
+ const cp=$('#cp');if(cp)cp.onclick=()=>{navigator.clipboard.writeText(q.grep).then(()=>toast('Copied'),()=>toast('Copy blocked here: select the text instead'))};
+}
+$('#qlist').addEventListener('click',e=>{const it=e.target.closest('.item');if(it){sel=+it.dataset.i;reset();drawQ()}});
+$('#qdet').addEventListener('click',e=>{
+ const b=e.target.closest('.o');if(b){tr[b.dataset.k]=b.dataset.v;drawQ();return}
+ if(e.target.id==='cn'){reset();drawQ()}
+ if(e.target.id==='sv'){if(!tr.mark){toast('Pick Bad or Good first');return}
+  const q=Q[sel];change('/api/train',{id:q.id,mark:tr.mark,where:tr.where,for:tr.for},d=>{if(d.ok){reset();loadQ();refresh()}})}
+});
+
+/* ---------- licence / not installed pages */
+const NOT_LIC='This server is not licensed. Contact your administrator.';
+function lockedPage(id,title,icon,h2,p,btn){$('#p-'+id).innerHTML=`<div class="h1"><h1>${title}</h1></div><div class="card lic-card"><div class="lic-ic"><svg viewBox="0 0 24 24">${icon}</svg></div><h2 style="margin:0 0 8px;font-size:18px">${h2}</h2><p style="margin:0${btn?' 0 18px':''};color:var(--t2);font-size:13px">${p}</p>${btn||''}</div>`}
+function drawLocked(id){
+ const nm={guard:'Guard',kicks:'Kicks'}[id];
+ if(id==='blocked'){if(!S.licensed)return lockedPage('blocked','Blocked',ICON.blocked,'Block / Release needs a licence',NOT_LIC);
+  $('#p-blocked').innerHTML='<div class="h1"><h1>Blocked</h1><span>IPs blocked on this server</span></div><div class="card"><div class="empty">Nothing blocked. This version only watches.</div></div>';return}
+ if(!S.licensed)return lockedPage(id,nm,ICON[id],nm+' needs a licence',NOT_LIC);
+ lockedPage(id,nm,ICON[id],nm+' is not installed','This server has a licence for '+nm+'. Install it to start.',`<span class="pb pri" data-install="${id}">Install ${nm}</span>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-install]');if(b)change('/api/plugin',{name:b.dataset.install,action:'install'})});
+
+/* ---------- plugins */
+function drawPlugins(){
+ const lk=S.licensed?'<span class="tg">Not installed</span>':'<span class="lock">Needs licence</span>';
+ const note=S.licensed?'':' <span style="color:var(--t3);font-size:12px;margin-left:8px">turns on with a licence</span>';
+ const card=(c,bg,icon,name,tag,desc,lis,btn)=>`<div class="card pc"><div class="big2" style="color:${c};background:${bg}"><svg viewBox="0 0 24 24">${icon}</svg></div><h3>${name} ${tag}</h3><p>${desc}</p><ul>${lis.map(x=>'<li>'+x+'</li>').join('')}</ul>${btn}</div>`;
+ $('#p-plugins').innerHTML='<div class="h1"><h1>Plugins</h1><span>Install only what you need</span></div><div class="plg">'+
+  card('var(--sage)','var(--sagebg)',ICON.vigil,'Vigil',`<span class="tg ${S.vigil==='on'?'on':''}">Free · ${S.vigil}</span>`,'Watches traffic and learns from your training.',['Sorts traffic: Bad, To check, Normal','Train: Mark as Bad / Good','Training saved for later plugins'],`<span class="pb sec" data-vigil="${S.vigil==='on'?'off':'on'}">Turn ${S.vigil==='on'?'off':'on'}</span>`)+
+  card('var(--acc)','var(--accbg)',ICON.guard,'Guard',lk,'Catches attacks on your websites.',['Shells and upload holes','Commands in links','Secret file hunting'],'<span class="pb pri" data-install="guard">Install</span>'+note)+
+  card('var(--ochre)','var(--ochrebg)',ICON.kicks,'Kicks',lk,'Stops floods and bad robots.',['Too many requests','Bad bots and scrapers','Fake search bots'],'<span class="pb pri" data-install="kicks">Install</span>'+note)+'</div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vigil]');if(b)change('/api/plugin',{name:'vigil',action:b.dataset.vigil},()=>refresh().then(drawPlugins))});
+
+/* ---------- whitelist */
+async function drawWL(){const d=await api('/api/whitelist');
+ $('#wlt').innerHTML='<tr><th>IP or range</th><th>Note</th><th></th></tr>'+d.items.map(w=>`<tr><td class="m">${esc(w.ip)}</td><td>${esc(w.note||'-')}</td><td style="text-align:right"><span class="rm" data-ip="${esc(w.ip)}">Remove</span></td></tr>`).join('')+
+  d.office.map(ip=>`<tr><td class="m">${esc(ip)}</td><td>Office (always, never labelled or logged)</td><td></td></tr>`).join('');}
+$('#wlf').addEventListener('submit',e=>{e.preventDefault();const ip=$('#wli').value.trim();if(!/^[0-9a-fA-F:.\/]+$/.test(ip)){toast('Enter an IP or range');return}
+ change('/api/whitelist',{action:'add',ip,note:$('#wln').value.trim()},d=>{if(d.ok){$('#wli').value=$('#wln').value='';drawWL();refresh()}})});
+$('#wlt').addEventListener('click',e=>{const r=e.target.closest('.rm');if(r)change('/api/whitelist',{action:'del',ip:r.dataset.ip},d=>{if(d.ok){drawWL();refresh()}})});
+
+/* ---------- logs */
+async function drawLogs(){const d=await api('/api/logs');$('#logpath').textContent=d.path;const b=$('#logbox');b.textContent=d.lines.slice().reverse().join('\n')||'Nothing yet.'}
+
+/* ---------- seal mode */
+let SE={},sw={where:null,site:''},sealTimer=null;
+const sealWarn=`<div class="warn"><span class="wi">⚠</span><div><b>Only turn this on for a server that runs a fixed system.</b> During Learn, only do what this server's system normally runs. After sealing, anything not learned is treated as not allowed.<br><b>Recommended for newly set up servers</b>, because a new server has no attacks or old junk traffic yet, so only what your system really runs gets learned.</div></div>`;
+const steps=()=>{const a=['Learn','Review','Seal'],cur={learning:0,review:1,sealed:2}[SE.state];return '<div class="stp">'+a.map((x,i)=>`<span class="${cur===undefined?'':i<cur?'done':i===cur?'on':''}">${i+1}. ${x}</span>`).join('')+'</div>'};
+const target=()=>SE.where==='server'?'this server':esc(SE.site);
+async function drawSeal(){
+ clearTimeout(sealTimer);
+ const P=$('#p-seal');const head=`<a class="back" href="#vigil">← Vigil</a><div class="h1"><h1>Seal mode</h1><span>Allow only what you train. Everything else is flagged.</span></div>`;
+ if(!S.licensed){P.innerHTML=head+`<div class="card lic-card"><div class="lic-ic"><svg viewBox="0 0 24 24">${ICON.lock}</svg></div><h2 style="margin:0 0 8px;font-size:18px">Seal mode needs a licence</h2><p style="margin:0;color:var(--t2);font-size:13px">${NOT_LIC}</p></div>`;return}
+ SE=await api('/api/seal');
+ if(page!=='seal')return;
+ const st=SE.state||'off';
+ if(st==='off'){
+  P.innerHTML=head+sealWarn+`<div class="card sc"><h3>Where</h3><p class="sub">What should be sealed?</p><div class="ch2">
+   <div class="cho${sw.where==='server'?' on':''}" data-w="server"><b>This server</b><span>Every website on this server</span></div>
+   <div class="cho${sw.where==='site'?' on':''}" data-w="site"><b>One website</b><span>Only the website you pick</span></div></div>
+   ${sw.where==='site'?`<select class="sel2" id="ssite">${(S.sites||[]).map(s=>`<option${s===sw.site?' selected':''}>${esc(s)}</option>`).join('')}</select>`:''}</div>
+   <button class="bigb" id="sstart"${sw.where?'':' disabled'}>Start learning</button>`;
+  if(sw.where==='site'&&!sw.site&&S.sites&&S.sites.length)sw.site=S.sites[0];
+  return}
+ if(st==='learning'){P.innerHTML=head+sealWarn+steps()+`<div class="card sc"><div class="live"><span class="dot"></span>Learning on <b>${target()}</b>. Use it normally now. Everything done during learning is saved and allowed after sealing. (${nf(SE.count)} so far)</div>
+  <ul class="pl">${(SE.learned||[]).map(l=>`<li><b>${esc(l.pattern.split(' ')[0])}</b> ${esc(l.pattern.slice(l.pattern.indexOf(' ')+1))}<em>${esc(l.site)} · ${nf(l.hits)}</em></li>`).join('')||'<li style="color:var(--t3)">Waiting for requests… (read every 30 seconds)</li>'}</ul>
+  <button class="bigb" id="sstop">Stop learning</button></div>`;
+  sealTimer=setTimeout(()=>{if(page==='seal')drawSeal()},5000);return}
+ if(st==='review'){P.innerHTML=head+sealWarn+steps()+`<div class="card sc"><h3>Review what was learned</h3><p class="sub">${nf(SE.count)} requests on ${target()}. Remove anything that shouldn't be allowed.</p>
+  <ul class="pl">${(SE.learned||[]).map((l,i)=>`<li><b>${esc(l.pattern.split(' ')[0])}</b> ${esc(l.pattern.slice(l.pattern.indexOf(' ')+1))}<em>${esc(l.site)} · ${nf(l.hits)}</em><span class="rm" data-r="${i}" style="margin-left:14px">Remove</span></li>`).join('')}</ul>
+  <button class="bigb ghost" id="srel">Learn again</button> <button class="bigb" id="sseal"${SE.count?'':' disabled'}>Seal</button></div>`;return}
+ if(st==='sealed'){P.innerHTML=head+steps()+`<div class="card sc"><div class="sealed"><div class="ic">✓</div><div><h3 style="margin:0">Sealed</h3><p class="sub" style="margin:2px 0 0">${target()} · ${nf(SE.count)} requests allowed. Anything else is shown as "would block" in History. Nothing is blocked.</p></div></div></div>
+  <button class="bigb ghost" id="srel">Re-learn</button> <button class="bigb ghost" id="soff">Turn off</button>`}
+}
+$('#p-seal').addEventListener('click',e=>{
+ const w=e.target.closest('[data-w]'),r=e.target.closest('[data-r]');
+ if(w){sw.where=w.dataset.w;drawSeal();return}
+ if(r){const l=SE.learned[+r.dataset.r];change('/api/seal',{action:'remove',site:l.site,pattern:l.pattern},()=>drawSeal());return}
+ const id=e.target.id,done=d=>{if(d.ok)drawSeal()};
+ if(id==='sstart'&&sw.where)change('/api/seal',{action:'start',where:sw.where,site:sw.site},done);
+ if(id==='sstop')change('/api/seal',{action:'stop'},done);
+ if(id==='sseal')change('/api/seal',{action:'seal'},d=>{if(d.ok){toast('Sealed');drawSeal()}});
+ if(id==='srel')change('/api/seal',{action:'relearn'},d=>{if(d.ok){sw={where:null,site:''};drawSeal()}});
+ if(id==='soff')change('/api/seal',{action:'off'},d=>{if(d.ok){sw={where:null,site:''};toast('Seal mode off');drawSeal()}});
+});
+$('#p-seal').addEventListener('change',e=>{if(e.target.id==='ssite')sw.site=e.target.value});
+
+/* ---------- router */
+const DRAW={dashboard:drawDash,history:drawHist,vigil:loadQ,seal:drawSeal,guard:()=>drawLocked('guard'),kicks:()=>drawLocked('kicks'),
+ blocked:()=>drawLocked('blocked'),whitelist:drawWL,plugins:drawPlugins,settings:()=>{},logs:drawLogs};
+function go(){let k=location.hash.slice(1);if(!DRAW[k])k='dashboard';page=k;
+ $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+k));$$('.ni').forEach(n=>n.classList.toggle('on',n.dataset.k===(k==='seal'?'vigil':k)));
+ Promise.resolve(DRAW[k]()).catch(()=>{});window.scrollTo(0,0)}
+addEventListener('hashchange',()=>refresh().then(go).catch(()=>{}));
+setInterval(()=>{if($('#app').style.display==='block'&&!$('#pwm').classList.contains('on')&&page==='dashboard')refresh().then(drawDash).catch(()=>{})},30000);
+api('/api/state').then(d=>{S=d;$('#app').style.display='block';refresh().then(go)}).catch(()=>{});
+}
+</script>
+</body></html>
